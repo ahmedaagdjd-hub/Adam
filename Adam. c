@@ -1,0 +1,206 @@
+c'''
+#include <stdio.h>   // مكتبة الإدخال والإخراج (printf, scanf)
+#include <string.h>  // مكتبة التعامل مع النصوص (مثل strcmp)
+
+// تعريف الحد الأقصى للسيارات في الموقف
+#define MAX_CARS 50
+
+// سعر الساعة الواحدة
+#define PRICE_PER_HOUR 2
+
+// تعريف هيكل (struct) يمثل السيارة
+struct Car {
+    char plate[20];   // رقم لوحة السيارة
+    char owner[50];   // اسم مالك السيارة
+    int entryHour;    // ساعة دخول السيارة للموقف
+};
+
+// مصفوفة لتخزين السيارات داخل الموقف
+struct Car parking[MAX_CARS];
+
+// عداد عدد السيارات الحالية في الموقف
+int carCount = 0;
+
+// ======================= إضافة سيارة =======================
+void addCar() {
+
+    // إذا الموقف ممتلئ
+    if (carCount >= MAX_CARS) {
+        printf("\nParking is full!\n");
+        return; // خروج من الدالة
+    }
+
+    // إدخال رقم اللوحة
+    printf("\nPlate number: ");
+    scanf("%s", parking[carCount].plate);
+
+    // إدخال اسم المالك
+    printf("Owner name: ");
+    scanf("%s", parking[carCount].owner);
+
+    // إدخال ساعة الدخول
+    printf("Entry hour (0-23): ");
+    scanf("%d", &parking[carCount].entryHour);
+
+    // زيادة عدد السيارات بعد الإضافة
+    carCount++;
+
+    printf("\nCar added successfully.\n");
+}
+
+// ======================= عرض السيارات =======================
+void displayCars() {
+
+    // إذا لا توجد سيارات
+    if (carCount == 0) {
+        printf("\nNo cars in the parking.\n");
+        return;
+    }
+
+    printf("\n----- Parked Cars -----\n");
+
+    // المرور على جميع السيارات وعرض بياناتها
+    for (int i = 0; i < carCount; i++) {
+        printf("\nCar %d\n", i + 1);
+        printf("Plate number: %s\n", parking[i].plate);
+        printf("Owner name: %s\n", parking[i].owner);
+        printf("Entry hour: %d\n", parking[i].entryHour);
+    }
+}
+
+// ======================= البحث عن سيارة =======================
+void searchCar() {
+
+    char plate[20]; // لتخزين رقم اللوحة الذي يبحث عنه المستخدم
+
+    printf("\nEnter plate number: ");
+    scanf("%s", plate);
+
+    // البحث داخل المصفوفة
+    for (int i = 0; i < carCount; i++) {
+
+        // strcmp تقارن بين نصين
+        if (strcmp(parking[i].plate, plate) == 0) {
+
+            printf("\nCar found:\n");
+            printf("Owner name: %s\n", parking[i].owner);
+            printf("Entry hour: %d\n", parking[i].entryHour);
+            return; // خروج إذا تم العثور
+        }
+    }
+
+    printf("\nCar not found.\n");
+}
+
+// ======================= إخراج سيارة وحساب السعر =======================
+void removeCar() {
+
+    char plate[20];
+    int exitHour;
+
+    printf("\nEnter plate number: ");
+    scanf("%s", plate);
+
+    for (int i = 0; i < carCount; i++) {
+
+        // إذا وجدنا السيارة
+        if (strcmp(parking[i].plate, plate) == 0) {
+
+            // إدخال ساعة الخروج
+            printf("Exit hour: ");
+            scanf("%d", &exitHour);
+
+            // حساب مدة الوقوف
+            int hours = exitHour - parking[i].entryHour;
+
+            // لو النتيجة سالبة نخليها 0
+            if (hours < 0)
+                hours = 0;
+
+            // حساب الرسوم
+            int fee = hours * PRICE_PER_HOUR;
+
+            printf("\nParking duration: %d hours\n", hours);
+            printf("Fee: %d currency units\n", fee);
+
+            // حذف السيارة من المصفوفة بتحريك العناصر
+            for (int j = i; j < carCount - 1; j++) {
+                parking[j] = parking[j + 1];
+            }
+
+            // تقليل عدد السيارات
+            carCount--;
+
+            printf("Car exited successfully.\n");
+            return;
+        }
+    }
+
+    printf("\nCar not found.\n");
+}
+
+// ======================= عرض الأماكن المتاحة =======================
+void availableSpaces() {
+
+    // عدد السيارات الحالية
+    printf("\nCurrent cars: %d\n", carCount);
+
+    // الأماكن المتبقية
+    printf("Available spaces: %d\n", MAX_CARS - carCount);
+}
+
+// ======================= البرنامج الرئيسي =======================
+int main() {
+
+    int choice; // اختيار المستخدم من القائمة
+
+    do {
+        // قائمة النظام
+        printf("\n============================");
+        printf("\n Parking Management System");
+        printf("\n============================");
+        printf("\n1. Enter car");
+        printf("\n2. Exit car");
+        printf("\n3. Display cars");
+        printf("\n4. Search car");
+        printf("\n5. Show available spaces");
+        printf("\n6. Exit");
+        printf("\n\nChoose option: ");
+
+        scanf("%d", &choice);
+
+        // تنفيذ الخيار المطلوب
+        switch(choice) {
+
+            case 1:
+                addCar(); // إضافة سيارة
+                break;
+
+            case 2:
+                removeCar(); // إخراج سيارة
+                break;
+
+            case 3:
+                displayCars(); // عرض السيارات
+                break;
+
+            case 4:
+                searchCar(); // بحث عن سيارة
+                break;
+
+            case 5:
+                availableSpaces(); // عرض الأماكن المتاحة
+                break;
+
+            case 6:
+                printf("\nThank you for using the system.\n");
+                break;
+
+            default:
+                printf("\nInvalid choice!\n");
+        }
+
+    } while(choice != 6); // تكرار حتى اختيار الخروج
+
+    return 0; // نهاية البرنامج
+}
